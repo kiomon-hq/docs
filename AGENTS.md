@@ -159,6 +159,12 @@ how Kiomon is built instead of what a user gets. That is what the description is
 manual step after it. The deploy workflow builds the site and uploads `dist/` to the Pages
 project configured for this repository, which serves `docs.kiomon.com`.
 
+## Releases
+
+Follow `RELEASE.md`: cut `release/1.<minor>` from `develop`, update `CHANGELOG.md` and
+`RELEASE_NOTES.md`, PR to `main`, tag `vX.Y.Z` after the merge, verify the live site, then
+back-merge `main` into `develop`. Tags are immutable; hotfixes branch from the production tag.
+
 Project name and credentials live in the repository's Actions variables and secrets, never in
 the repository. A pull request runs the same build plus `scripts/check-sidebar.mjs`, so a typo
 in a sidebar slug is a red build rather than a 404 in production.
