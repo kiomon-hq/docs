@@ -82,7 +82,7 @@ The design system (tokens, type, chrome, behaviour) is written down in [`DESIGN.
 Two branches: `develop` is where changes land first, `main` publishes. Merging `develop` into
 `main` is the release — there is no staging site and no manual step after it. The deploy
 workflow builds the site and uploads `dist/` to the Pages project configured for this
-repository, which serves `docs.kiomon.com`.
+repository, which serves `docs.kiomon.com`. The release standard is in [`RELEASE.md`](RELEASE.md).
 
 Nothing is pushed to `main` directly. A feature branch opens a pull request against `develop`,
 and `develop` is merged into `main` by a person once it is ready to go live. See
