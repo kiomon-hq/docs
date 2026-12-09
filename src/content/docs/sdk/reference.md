@@ -3,10 +3,12 @@ title: SDK Reference
 description: Client options, all 12 memory verbs with their TypeScript signatures, the shapes they return, and per-call options.
 ---
 
-The SDK mirrors Kiomon's hosted MCP toolset method for method. **Arguments use the same names as the
-wire format and the MCP tools** (`workspace_id`, `memory_id`, `source_refs`), so an SDK call can be
-diffed against its MCP equivalent, and the semantics documented on
-[the MCP server page](/integrations/mcp-server/#the-tools) apply here unchanged.
+The SDK shares its vocabulary with Kiomon's hosted MCP toolset. Eleven methods map one-to-one to an
+MCP tool; `exploreMemoryGraph` wraps the graph route that MCP reaches through `get_memory` with
+`depth` and `relation`. **Arguments use the same names as the wire format and the MCP tools**
+(`workspace_id`, `memory_id`, `source_refs`), so most SDK calls can be diffed against their MCP
+equivalent. The semantics documented on
+[the MCP server page](/integrations/mcp-server/#the-tools) apply except where noted.
 
 ## Client options
 
@@ -52,6 +54,9 @@ resolved.
 | `recordOutcome` | `(args: { outcome, items, workspace_id? }, options?)` | `JsonObject` |
 | `listWorkspaces` | `(options?)` | `{ workspaces: Workspace[] }` |
 | `selectWorkspace` | `(id: string)` | `this` (synchronous, chainable) |
+
+`exploreMemoryGraph` is SDK-only as a method. The MCP `get_memory` tool walks the same graph when you
+pass `depth` or `relation`.
 
 ### `retrieveMemory` — the one to reach for first
 
@@ -128,8 +133,9 @@ learnings per call; `draftMemory` is the same thing for one.
 | `source_refs` | — | IDs of memories this was derived from; wired as `derived_from` on activation |
 | `entities`, `claims`, `domain` | — | **Supply these.** They make the memory immediately searchable and skip a paid extraction pass. |
 
-Unlike the MCP tools, `workspace_id` is **optional** here — the SDK resolves it (see
-[Workspaces](/sdk/#workspaces)).
+`workspace_id` is **optional** here — the SDK resolves it (see
+[Workspaces](/sdk/#workspaces)). MCP tools that take one do the same against the selected or default
+workspace.
 
 `BatchDraftResult` reports what the gate decided:
 
@@ -173,7 +179,7 @@ The `assessment` values the brain understands, and what each does:
 | Assessment | Effect |
 |---|---|
 | `helpful` | Used and helped — `+1` feedback, raises confidence |
-| `unused` | Retrieved but not needed — small penalty |
+| `unused` | Retrieved but not needed — feedback score only; confidence unchanged |
 | `misleading` | Used and caused an error — confidence × 0.85, logs failure evidence |
 | `outdated` | Stale or expired — triggers expiration |
 
@@ -182,11 +188,12 @@ untouched.
 
 ### `getMemory`, `getWorkspaceContext`, `exploreMemoryGraph`, `getLatestBriefing`, `listWorkspaces`
 
-- **`getMemory(id)`** — one memory in full, with its graph relations.
+- **`getMemory(id)`** — one memory in full. Use `exploreMemoryGraph` for related memories.
 - **`getWorkspaceContext({ topic? })`** — one-shot orientation: pinned memories, active routines,
   topic-relevant facts, workspace stats, and any pending Review Inbox items.
 - **`exploreMemoryGraph({ id, relation?, depth? })`** — multi-hop traversal from a starting memory.
-  `depth` is 1 or 2; `relation` narrows the edge type.
+  `depth` is 1 or 2; `relation` narrows the edge type. MCP exposes the same walk through
+  `get_memory` with the same two options.
 - **`getLatestBriefing()`** — the workspace's most recent weekly briefing.
 - **`listWorkspaces()`** — every workspace this credential can reach, with roles and counts.
 

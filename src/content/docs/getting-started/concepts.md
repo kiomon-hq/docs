@@ -84,7 +84,7 @@ See [Plans & Quotas](/account/billing) for exact numbers.
 
 Agents talk to Kiomon over two protocols:
 
-1. **MCP** (Model Context Protocol) — the memory-native toolset: `list_workspaces`, `select_workspace`, `get_workspace_context`, `search_memory`, `get_memory`, `retrieve_memory`, `explore_memory_graph`, `draft_memory`, `reflect_session`, `manage_memory`, `get_latest_briefing`, `record_outcome`, `save_document`, `list_memories`. Used by Cursor, Claude Desktop, Windsurf, Cline, and any MCP client.
+1. **MCP** (Model Context Protocol) — 13 memory-native tools plus 5 live-source tools: `get_workspace_context`, `retrieve_memory`, `search_memory`, `get_memory`, `get_latest_briefing`, `list_workspaces`, `select_workspace`, `draft_memory`, `reflect_session`, `record_outcome`, `manage_memory`, `save_document`, `list_memories`, `list_sources`, `search_sources`, `fetch_source`, `query_sources`, `copy_source`. Used by Cursor, Claude Desktop, Windsurf, Cline, and any MCP client.
 2. **OpenAI-compatible API** — drop-in replacement for OpenAI endpoints (`chat/completions`, `embeddings`) so n8n, LangChain, `openai` SDKs, and any agent tool can point at your Kiomon brain by swapping a base URL and API key.
 
 Both authenticate with a **Kiomon API key**.

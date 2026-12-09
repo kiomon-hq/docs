@@ -68,7 +68,7 @@ Memories add *typed* edges on top of document similarity:
 | `precedes` / `follows` | Temporal ordering (events, processes) |
 | `part_of` | Compositional relationship |
 
-Agents walk these trails with the MCP tool `explore_memory_graph(id, relation?, depth?)` — tracing *evidence trails*: "this claim was derived from that doc, which supports this other fact."
+Agents walk these trails with the MCP tool `get_memory(id, depth?, relation?)` — tracing *evidence trails*: "this claim was derived from that doc, which supports this other fact."
 
 ## API surface
 
