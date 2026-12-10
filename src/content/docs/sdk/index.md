@@ -6,11 +6,10 @@ description: Build Kiomon memory into your own product with the typed TypeScript
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 The **Kiomon SDK** is a typed TypeScript client for building persistent memory into your own
-product. It gives you the same **memory-native verbs** as Kiomon's hosted MCP server, method for
-method, so a capability you already use from an agent you can call from code — capture what your
-users read and decide, retrieve it with provenance, and govern its lifecycle. (Library capture and
-the Review Inbox listing are MCP/REST-only today; the SDK mirrors the 12 memory verbs the two
-surfaces share.)
+product. It covers the core **memory verbs** — capture what your users read and decide, retrieve it
+with provenance, and govern its lifecycle. Eleven methods map directly to MCP tools;
+`exploreMemoryGraph` wraps the graph route that MCP reaches through `get_memory` with `depth` and
+`relation`. The Review Inbox listing and live-source lookup are MCP-only today.
 
 It has **zero runtime dependencies** and uses the global `fetch`, so it runs anywhere: Node 18+,
 browsers, Bun, Deno, and Cloudflare Workers.
@@ -139,9 +138,9 @@ const kiomon = new Kiomon({ apiKey }).selectWorkspace("ws_…");
 | [**REST API**](/reference/api) | You are in a language the SDK does not cover yet, or need a route the SDK does not wrap. `request()` reaches any route from TypeScript. |
 | [**OpenAI-compatible API**](/integrations/openai) | You have an OpenAI-shaped client and want a drop-in base URL. |
 
-The SDK and the MCP server speak the same vocabulary on purpose: a method here and a tool there take
-the same arguments and mean the same thing, so you can move between them without relearning
-anything.
+Most SDK methods map one-to-one to an MCP tool and take the same arguments. `exploreMemoryGraph`
+is the SDK's wrapper for the graph route that MCP reaches through `get_memory`; the MCP server
+also adds live-source tools and the `save_document` / `list_memories` names.
 
 ## Next
 

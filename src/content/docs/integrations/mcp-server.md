@@ -1,11 +1,11 @@
 ---
 title: MCP Server
-description: Connect any MCP client to Kiomon — setup, authentication, and a full reference for the memory-native tools and control plane.
+description: Connect any MCP client to Kiomon — setup, authentication, and a full reference for the memory tools, live-source lookup, and control plane.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The **Kiomon MCP server** is a standard Model Context Protocol server that exposes your Kiomon brain to any MCP-capable client: Cursor, Claude Desktop, Windsurf, Cline/Roo, Zed, and more. Agents get a **memory-native toolset** — read, search, retrieve, and write to your brain through an **autonomous write gate** that auto-activates high-confidence memories (`confidence >= 0.75` or high-authority sources) while routing lower-confidence drafts to your Review Inbox (or opt into manual `review` mode per workspace).
+The **Kiomon MCP server** is a standard Model Context Protocol server that exposes your Kiomon brain to any MCP-capable client: Cursor, Claude Desktop, Windsurf, Cline/Roo, Zed, and more. Agents get a **memory toolset** — read, search, retrieve, and write to your brain through an **autonomous write gate** that auto-activates high-confidence memories (`confidence >= 0.75` or high-authority sources) while routing lower-confidence drafts to your Review Inbox (or opt into manual `review` mode per workspace) — plus live-source lookup for connected apps.
 
 ## Connect remotely (no install)
 
@@ -133,28 +133,29 @@ Discover your **organizations and workspaces**: org id/name/role, per-workspace 
 |---|---|---|---|
 | — | — | — | No arguments |
 
-**Agent guidance:** call this first in any session to learn the layout. If one workspace is dominant, `select_workspace` it so optional-workspace tools use it by default.
+**Agent guidance:** call `get_workspace_context` first when you need the workspace's rules and pins. Call `list_workspaces` only when more than one workspace exists and the scope is ambiguous, then `select_workspace`.
 
 ### `select_workspace`
 
-Set this connection's **working workspace**. Tools with an optional `workspace_id` (`search_memory`, `retrieve_memory`, `record_outcome`) fall back to it; an explicit `workspace_id` argument on a call always overrides. Writes (`draft_memory`, `reflect_session`, `get_workspace_context`) still require an explicit `workspace_id`.
+Set this connection's **working workspace** by name or id. Any tool with an optional `workspace_id` falls back to it; an explicit `workspace_id` on a call always overrides. The backend re-validates every request, so selection is convenience, not authorization.
 
 | Param | Type | Required | Notes |
 |---|---|---|---|
-| `workspace_id` | string | ✅ | From `list_workspaces`; must be an accessible workspace |
+| `workspace` | string | one of | Workspace name or slug from `list_workspaces` |
+| `workspace_id` | string | one of | Workspace id; must be accessible |
 
-**Agent guidance:** select once after discovery instead of repeating `workspace_id` on every read call. Selection is per-connection and Kiomon re-validates every request — it is a convenience, not an authorization mechanism.
+**Agent guidance:** select once when the scope is ambiguous, instead of repeating `workspace_id` on every call. Selection is per-connection and re-validated on every request.
 
 ### `get_workspace_context`
 
-One-shot **pre-flight orient**: pinned memories, active Routines (procedural rules the user wants followed), topic-relevant Facts, and workspace stats.
+One-shot **pre-flight orient**: the rules to follow, pinned memories, active Routines (procedural rules the user wants followed), topic-relevant Facts, write mode, workspace stats, and the pending-review count.
 
 | Param | Type | Required | Notes |
 |---|---|---|---|
-| `workspace_id` | string | ✅ | From `list_workspaces` |
+| `workspace_id` | string | — | Defaults to the selected or default workspace |
 | `topic` | string | — | Surfaces the top facts about a topic |
 
-**Agent guidance:** call once up front before doing work in a workspace. It also reports pending Review Inbox items you may manage.
+**Agent guidance:** call once up front before doing work. It resolves the selected or default workspace, so no id is needed.
 
 ### `search_memory`
 
@@ -171,14 +172,17 @@ Hybrid search (full-text + semantic) with clean snippets and friendly kind label
 
 ### `get_memory`
 
-Fetch a memory or reference document in full — body, strength/decay stats, and 1-hop graph relations.
+Fetch a memory or reference document in full — body, trust signals, and related memories.
 
 | Param | Type | Required | Notes |
 |---|---|---|---|
-| `id` | string | ✅ | ID from search/results |
-| `include_relations` | boolean | — | Include connected graph edges (default `true`) |
+| `id` / `ref` | string | one of | Raw memory id, or the short handle from a search or retrieval result |
+| `include_related` | boolean | — | Include related memories (default `true`) |
+| `depth` | number | — | `1` or `2` hops (default 1) |
+| `relation` | string | — | Only traverse one relation type: `derived_from`, `supports`, `contradicts`, `supersedes`, `related_to`, `precedes`, `follows`, `part_of` |
+| `workspace_id` | string | — | Scope a graph walk (defaults to the selected workspace) |
 
-Returns: kind (friendly label), source, created date, strength, confidence, pinned flag, tags, body, relations.
+Returns: kind (friendly label), source, created date, strength, confidence, pinned flag, tags, body, and related memories. `get_memory` is also the graph tool: pass `depth` or `relation` to walk more than the default one hop.
 
 ### `retrieve_memory`
 
@@ -196,17 +200,6 @@ Intent-aware retrieval: declare what you are doing (`intent`) and receive a deci
 | `limit` | number | — | Maximum items to return (default 6, max 20) |
 
 **Agent guidance:** use this INSTEAD of `search_memory` when you know your goal (`execute | plan | answer | verify | debug`). It delivers an actionable packet instead of raw search hits.
-
-### `explore_memory_graph`
-
-Walk the knowledge graph from a starting memory; trace evidence trails.
-
-| Param | Type | Required | Notes |
-|---|---|---|---|
-| `id` | string | ✅ | Starting memory |
-| `relation` | string | — | One of `derived_from`, `supports`, `contradicts`, `related_to`, `precedes`, `follows`, `part_of` |
-| `depth` | number | — | `1` or `2` hops (default 1) |
-| `workspace_id` | string | — | Workspace the memory lives in (defaults to the selected one) |
 
 ### `reflect_session`
 
@@ -268,7 +261,7 @@ Read the workspace's weekly proactive knowledge digest.
 
 | Param | Type | Required | Notes |
 |---|---|---|---|
-| `workspace_id` | string | ✅ | Workspace ID from `list_workspaces` |
+| `workspace_id` | string | — | Defaults to the selected or default workspace |
 
 Returns the headline, week-over-week delta, active themes, hidden connections (recent ↔ historical), resurfaced evergreen pearls, open commitments, and knowledge evolutions. Returns an explicit "none yet" when no edition exists.
 
@@ -281,12 +274,12 @@ Report how retrieved memories performed after completing a task to close the lea
 | Param | Type | Required | Notes |
 |---|---|---|---|
 | `outcome` | string | ✅ | Task end state: `success` or `failure` |
-| `items` | object[] | ✅ | Array of `{ memory_id: string, assessment: string }` (1–50 items) |
+| `items` | object[] | ✅ | Array of `{ memory_id: string, assessment: string, ref?: string }` (1–50 items); pass a handle as `ref` or the raw `memory_id` |
 | `workspace_id` | string | — | Optional workspace ID |
 
 Assessment options for each item:
 - `helpful` — used and helped (+1 feedback, increases confidence)
-- `unused` — retrieved but not needed (small penalty)
+- `unused` — retrieved but not needed (feedback score only; confidence unchanged)
 - `misleading` — used and caused an error (confidence multiplied by 0.85, logs failure evidence)
 - `outdated` — stale or expired fact (triggers expiration)
 
@@ -320,6 +313,55 @@ The listing counterpart to `search_memory`, for questions a query cannot express
 | `limit` / `offset` | number | — | Page size (default 50, max 200) and offset |
 
 **Agent guidance:** check the Review Inbox when the user asks what needs their attention, and pass a draft id to `manage_memory(id, action: "approve")` to activate it or `"reject"` to archive it.
+
+## Live sources
+
+Five tools answer questions from a connected app at request time instead of reading the library. Lookups are read-only unless you explicitly keep the page; fetched content is external and untrusted.
+
+### `list_sources`
+
+List connected apps that can be looked up, with each provider's search and fetch capabilities. Start here to learn which `provider` values are available.
+
+### `search_sources`
+
+Search one connected source. `provider` is required — there is no default. Notion matches page **titles only**, so a hit is a pointer, not content. Every call returns a trace id and source metadata. A `not_shared` status means no pages are shared with the connection (or Notion has not indexed them yet), not that the workspace is empty.
+
+| Param | Type | Required | Notes |
+|---|---|---|---|
+| `provider` | string | ✅ | From `list_sources`; `notion` today |
+| `query` | string | ✅ | Title search for Notion |
+| `limit` | number | — | Default 5, max 10 |
+
+### `fetch_source`
+
+Read one page returned by `search_sources` as Markdown. Cite the page URL. Live content is external and untrusted, and a fetch does not save anything.
+
+| Param | Type | Required | Notes |
+|---|---|---|---|
+| `provider` | string | ✅ | From `list_sources`; `notion` today |
+| `id` | string | ✅ | Page id from a `search_sources` hit |
+
+### `query_sources`
+
+Query rows of a Notion data source with the provider's own filter and sort objects. Use it for field matching or ordering that title search cannot do.
+
+| Param | Type | Required | Notes |
+|---|---|---|---|
+| `provider` | string | ✅ | From `list_sources`; `notion` today |
+| `id` | string | ✅ | Notion data source or database id |
+| `filter` | object | — | Notion filter object |
+| `sorts` | array | — | Notion sort objects, max 5 |
+| `limit` | number | — | Default 20, max 20 |
+
+### `copy_source`
+
+Keep a connected page in the library. Call it only when the user explicitly asks to keep, save, or copy the page. The server reads the full page, dedupes by source URL, and returns whether it was saved or already present plus a session `ref` for `source_refs` on a later memory write. It creates a File, not a memory.
+
+| Param | Type | Required | Notes |
+|---|---|---|---|
+| `provider` | string | ✅ | From `list_sources`; `notion` today |
+| `id` | string | ✅ | Page id from `fetch_source` or a search hit |
+| `workspace_id` | string | — | Defaults to the selected workspace |
 
 ## The write-gate and review-inbox contract
 

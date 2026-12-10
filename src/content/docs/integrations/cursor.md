@@ -37,7 +37,7 @@ writes the same remote-server config for the clients it detects.
 ## Verify the connection
 
 - In **Settings → Features → MCP**, the `kiomon` server should show a green check.
-- Expand it to see the 14 registered tools: `list_workspaces`, `select_workspace`, `get_workspace_context`, `search_memory`, `get_memory`, `retrieve_memory`, `explore_memory_graph`, `draft_memory`, `reflect_session`, `manage_memory`, `get_latest_briefing`, `record_outcome`, `save_document`, `list_memories`.
+- Expand it to see the 18 registered tools: 13 memory-native (`get_workspace_context`, `retrieve_memory`, `search_memory`, `get_memory`, `get_latest_briefing`, `list_workspaces`, `select_workspace`, `draft_memory`, `reflect_session`, `record_outcome`, `manage_memory`, `save_document`, `list_memories`) and 5 live-source (`list_sources`, `search_sources`, `fetch_source`, `query_sources`, `copy_source`).
 - Cursor may ask you to trust the project before it enables the server.
 
 ## Using it in Chat / Composer
@@ -52,7 +52,7 @@ Cursor routes the request through the MCP server, queries your knowledge base (h
 
 ### Autonomous session lifecycle
 
-Cursor receives Kiomon's MCP agent contract, and the project skill/`AGENTS.md` reinforces it. At session start it should discover and select the workspace, load `get_workspace_context`, and use `retrieve_memory` before context-sensitive work. At task end it should record reliable memory outcomes and reflect durable learnings without waiting for a separate save request.
+Cursor receives Kiomon's MCP agent contract, and the project skill/`AGENTS.md` reinforces it. At session start it should load `get_workspace_context` (which resolves the workspace) and use `retrieve_memory` before context-sensitive work; `list_workspaces` and `select_workspace` are for ambiguous scope. At task end it should record reliable memory outcomes and reflect durable learnings without waiting for a separate save request.
 
 ### End-of-session reflection
 
